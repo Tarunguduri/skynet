@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skynet · Network security</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/ui.js"></script></head>
+<body>
+<aside>
+<div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><path d="M20 3 36 12 36 28 20 37 4 28 4 12Z M4 12 20 21 36 12 M20 21V37 M12 7.5 28 16.5 28 32.5"/></svg>Skynet</div>
+<nav><small>WORKSPACE</small>
+<button data-tab="live" class="active"><i data-icon="pulse"></i>Live monitor</button>
+<button data-tab="network"><i data-icon="share"></i>Network</button>
+<button data-tab="cases"><i data-icon="inbox"></i>Cases <b id="badge">0</b></button>
+<small>ANALYSIS</small>
+<button data-tab="lab"><i data-icon="file"></i>CSV analysis</button>
+<button data-tab="models"><i data-icon="bars"></i>Model results</button></nav>
+<div class="foot"><i data-icon="desktop"></i><div><strong>This computer</strong><span>Local workspace</span></div></div>
+</aside>
+<main>
+<header><div><div id="eyebrow">NETWORK SECURITY</div><h1 id="heading">Live monitor</h1></div>
+<div class="tools"><span id="status" class="pill">Connecting</span><button class="border" id="privacy"><i data-icon="eye"></i><span>Show IPs</span></button></div></header>
+<div id="error" role="alert" hidden></div>
+<section id="live">
+<div class="line"><span id="when">Waiting for host observations…</span><button id="freeze" class="link">Pause view</button></div>
+<div id="issues" hidden></div>
+<div class="stats">
+<article><div><i data-icon="down"></i>Download</div><h2 id="down">—</h2></article>
+<article><div><i data-icon="up"></i>Upload</div><h2 id="up">—</h2></article>
+<article><div><i data-icon="share"></i>TCP connections</div><h2 id="tcp">—</h2></article>
+<article><div><i data-icon="inbox"></i>Open cases</div><h2 id="pending">—</h2></article>
+</div>
+<div class="split">
+<article class="plot"><div class="row"><h3>Network activity</h3><select id="window" aria-label="Chart range"><option value="60">Last 1 min</option><option value="300" selected>Last 5 min</option><option value="900">Last 15 min</option></select></div>
+<div class="legend"><span>Download</span><span>Upload</span></div>
+<canvas id="chart" aria-label="Download and upload over time"></canvas></article>
+<article class="sources"><h3>Monitoring sources</h3>
+<div class="source"><div><strong>Host network</strong><span>OS counters · TCP sockets</span></div><b id="hostState" class="pill">Starting</b></div>
+<div class="source"><div><strong>Behavior rules</strong><span id="warm">Learning upload baseline</span></div><b id="ruleState" class="pill">Starting</b></div>
+<div class="source"><div><strong>Suricata EVE</strong><span id="eveHint">Optional network sensor</span></div><b id="eve" class="pill">Off</b></div>
+<button class="link" id="coverage">View detection rules →</button>
+</article></div>
+<article id="sensorPanel" hidden>
+<div class="row wrap"><h3>Suricata · Live detection</h3><div class="tools">
+<button class="border" id="toggleSensor">Start sensor</button>
+<button class="primary" id="checkSensor" disabled>Run live check</button></div></div>
+<p id="sensorInfo"></p>
+<p>Run live check sends a harmless marker packet. A matching alert is saved as a resolved sensor check and excluded from incident counts.</p>
+<div class="row wrap"><strong role="status" id="sensorResult"></strong><button class="link" id="sensorEvidence" hidden>View alert →</button></div>
+</article>
+<article class="tablecard"><div class="row wrap"><h3>Live ML &amp; deep learning</h3><span class="pill" id="flowBadge">Waiting for flows</span></div>
+<p id="flowStats"></p><p>Six models score completed flows and alert snapshots. A family is a tentative match among nine attack types. Suricata alerts remain visible at any score.</p>
+<div class="scroll" id="flowTable"></div></article>
+<article class="tablecard"><div class="row wrap"><div class="tabs"><button id="peers" class="selected">Connections</button><button id="ports">Listening ports</button></div>
+<input type="search" id="search" placeholder="Filter by process or port" aria-label="Filter by process or port"></div>
+<div id="sockets" class="scroll"></div><div class="line extra"><span id="count"></span><div><button class="link" id="prev">Previous</button><button class="link" id="next">Next</button></div></div></article>
+</section>
+<section id="network" hidden>
+<div class="line"><span id="netTime"></span><button id="netRefresh" class="link">Refresh alerts</button></div>
+<article id="localNet"><h3>Connected networks</h3>
+<div id="adapters" class="scroll"></div>
+<p>Windows shows recently observed IPv4 neighbors. Some can be offline, wired or isolated from this PC. The gateway is listed separately.</p>
+<div id="neighbors" class="scroll"></div></article>
+<article><div class="row wrap"><h3>Device investigation</h3>
+<div class="tabs"><button id="realNet" class="selected">Sensor data</button><button id="demoNet">Lab example</button></div></div>
+<p id="netMode"></p>
+<div id="inventoryControls">
+<details><summary>Import a Wi-Fi controller or lab inventory</summary>
+<p>Use a current UTF-8 CSV with headers <strong>ip,device,room</strong>. Room is optional. Each IP must be unique. Import replaces the locally saved list. Maximum 10,000 rows and 2 MB.</p>
+<div class="row wrap"><input type="file" id="inventoryFile" accept=".csv" aria-label="Device inventory">
+<button class="primary" id="importNet">Replace inventory</button><button class="border" id="clearNet">Clear inventory</button></div>
+<p id="netNotice" role="status"></p></details></div>
+<p id="netCounts"></p>
+<div class="row wrap"><input type="search" id="findDevice" placeholder="Search device, room or IP" aria-label="Search device, room or IP"><span id="netPage"></span></div>
+<div id="deviceTable" class="scroll"></div>
+<div class="line extra"><span>Source and destination counts refer to alert events in the last 24 hours.</span><div><button id="netBack" class="link">Previous</button><button id="netNext" class="link">Next</button></div></div>
+</article></section>
+<section id="cases" hidden>
+<div class="line"><span>Review local observations, sensor alerts and model findings.</span><a id="export" href="/cases.csv" class="primary">Export CSV ↓</a></div>
+<article class="tablecard"><div class="row wrap"><h3>Investigation queue</h3><select id="filter" aria-label="Filter cases by status"><option>All statuses</option><option>Open</option><option>Investigating</option><option>Confirmed</option><option>False positive</option><option>Resolved</option></select></div>
+<div class="scroll" id="caseList"></div></article><p>Showing up to 500 cases, with active cases first. Export includes all saved cases and full IP addresses.</p></section>
+<section id="lab" hidden>
+<p>Analyze full records with the original Random Forest and a nine-family classifier. Live predictions use a smaller set of flow features.</p>
+<article><h3>UNSW-NB15 traffic</h3><p>Use the 300-row sample or select a CSV with all 42 features. Labels are ignored. Limit of 25 MB and 100,000 rows.</p>
+<div class="row wrap"><button class="primary" id="sample">Analyze sample</button><input type="file" id="file" accept=".csv"><button class="border" id="score">Analyze file</button></div>
+<p id="progress" role="status"></p></article>
+<article class="tablecard" id="scored" hidden><h3 id="scoreTitle"></h3><p id="resultText"></p><div id="batch" class="scroll"></div></article></section>
+<section id="models" hidden>
+<p>Saved offline results on UNSW-NB15. These scores describe benchmark records only.</p>
+<article class="tablecard"><h3>Model comparison</h3><div class="scroll" id="results"></div></article>
+<article><h3>Interpreting the results</h3><p id="fpr"></p><p>CSV analysis uses the original Random Forest. Explain &amp; save shows SHAP contributions. Request an AI summary in the case panel.</p></article>
+<article><h3>Flow models · UNSW-NB15 benchmark</h3><p id="metricIntro"></p><div class="scroll" id="flowResults"></div></article>
+<article><h3>Attack family performance</h3><p>Evaluated on known attack records only. The binary detector can also make mistakes before classification. Macro F1 gives each family equal weight.</p><div class="scroll" id="familyResults"></div></article></section>
+</main>
+<dialog id="drawer"><div class="row"><small id="kind">CASE</small><button class="border" id="close">Close ×</button></div>
+<h2 id="caseTitle"></h2><div id="info"></div>
+<form id="decision"><div id="prediction"></div>
+<article><div class="row wrap"><h3>Local GenAI</h3><button class="border" type="button" id="generate">Generate summary</button></div>
+<p id="aiText" role="status"></p><small id="aiModel"></small></article>
+<label>Status<select id="state"><option>Open</option><option>Investigating</option><option>Confirmed</option><option>False positive</option><option>Resolved</option></select></label>
+<label>Analyst notes<textarea id="notes" maxlength="1200" rows="4" placeholder="What did you find?"></textarea></label>
+<button class="primary">Save review</button><p id="saved" role="status"></p><div id="history"></div></form></dialog>
+</body></html>

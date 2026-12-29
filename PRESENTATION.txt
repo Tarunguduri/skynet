@@ -1,0 +1,53 @@
+SKYNET | Three-minute presentation
+Start in the project folder containing Start Skynet.cmd.
+Dashboard: http://127.0.0.1:8765/
+
+BEFORE THE DEMO
+Use the laptop with Suricata installed. Connect to Wi-Fi. Open the dashboard.
+If the server is stopped, double-click Start Skynet.cmd. Allow 1-2 minutes.
+Keep addresses masked on the projector. If the view is paused, resume it.
+
+0:00 - RESEARCH QUESTION | Model results
+"We compared four machine learning models and two deep learning models
+on UNSW-NB15 to distinguish normal network records from possible attacks."
+Show the six saved results. Random Forest had the highest F1 (0.8940)
+and ROC AUC (0.9790). It flagged 26.79% of normal test records, so an
+analyst still needs to review the evidence. These are offline measurements.
+
+0:40 - PREDICTION AND EXPLANATION | CSV analysis
+Choose Analyze sample. Allow time for the first model load.
+Select Explain & save beside a high scoring record. Show the five SHAP
+contributions. A positive contribution pushes the score toward attack.
+"The model classifies a record. SHAP explains what drove the score.
+The family classifier ranks nine attack types when a row is flagged."
+Click Generate summary in the case. Show how local Qwen3 suggests a check
+based on evidence. The factual verdict is supplied by Skynet. Close the case.
+
+1:30 - LIVE EXTENSION | Live monitor
+"The report also allows an intrusion detection system for live deployment.
+Suricata applies signatures to packets visible to this laptop's Wi-Fi adapter."
+1. Find Suricata - Live detection. Wait for Capturing and a rising packet count.
+2. Click Run live check once. Wait for Live marker detected and a new time.
+3. Click View alert. Show the timestamp, UDP protocol and signature 9900101.
+Show the six scores. The marker is explicitly excluded from incident decisions.
+Click Generate summary to show the local AI review suggestion.
+4. Open Cases, select Resolved, and look for the latest Sensor check.
+"We sent a harmless packet. Suricata matched the custom rule, wrote an EVE
+event and Skynet automatically recorded a resolved check. This verifies the
+alert path. It does not measure the ML models or demonstrate an infection."
+
+2:30 - CLOSE
+In Live monitor, open Live ML & deep learning and choose Review & save
+on an ordinary flow. Completed sessions can take minutes to appear.
+"Suricata supplies flow measurements and independent signature alerts.
+We retrained the six algorithms with ten features available from flows.
+The pilot threshold favors fewer false alarms. On the eligible benchmark
+subset it detected 53.3% of attacks. Live performance remains unmeasured."
+
+IF THE LIVE CHECK IS DELAYED
+Wait 15 seconds. If you changed Wi-Fi, click Stop sensor, then Start sensor.
+Wait for Capturing before retrying. If the network is unavailable, use
+Cases > Resolved > the latest Sensor check and describe it as a saved rehearsal, then continue
+with CSV analysis. The optional Lab example is simulated.
+
+Report references: printed pages 26-31, sections 3.3 through 3.6.

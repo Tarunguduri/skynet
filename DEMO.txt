@@ -1,0 +1,52 @@
+SKYNET  |  Three-minute college demonstration
+
+Before presenting
+Use this laptop. Double-click Start Skynet.cmd if the server is stopped.
+Open http://127.0.0.1:8765/ and give the chart about 75 seconds.
+Keep IPs masked. Avoid putting private notes or exported files on the projector.
+
+1. Live monitor
+“A small IT team can watch this workstation's traffic and see which
+processes have open TCP connections. It refreshes every three seconds.”
+Open an ordinary website on your laptop. Watch the rates and process list.
+Open View detection rules. Explain that a spike is a reason to check a
+backup or sync job, not evidence of a confirmed incident.
+
+2. Trigger a real Suricata alert on this laptop
+Connect to Wi-Fi before launching. Refresh the tab if it was already open.
+In Live monitor, scroll to Suricata and wait for Capturing and an increasing
+packet count. If you changed Wi-Fi, use Stop sensor and then Start sensor.
+Click Run live check once. Wait for the detection time and click View alert.
+“This is a real network packet matched by a harmless custom rule. The
+alert comes from Suricata. Skynet reads it and records the evidence.
+The other signatures inspect the traffic visible on this laptop.”
+Show the resolved Sensor check under Cases. The Network tab lists actual
+sensor incidents separately. A quiet network can have zero incidents.
+View alert shows six ML/DL scores. Click Generate summary for a local
+Qwen review suggestion. Known marker traffic is excluded from incidents.
+Live ML & deep learning shows closed flows and alert snapshots. Review
+and save an ordinary flow to see model evidence and family rankings.
+Keep IPs masked. The optional Lab example is simulated and is separate.
+
+3. Investigate
+Pick a connection you recognize and click Review. Mark it Investigating,
+add a short note and Save review. Reopen the case under Cases to show
+the history. If the connection has closed, select a current one.
+If the laptop is offline, start with the following example instead.
+
+4. Explain a model decision
+Open CSV analysis and click Analyze sample. The first run may take time.
+Click Explain & save. Show the model score and features pushing the
+prediction toward attack or normal. This is a held-out dataset example.
+Check the suggested attack family. Click Generate summary for local GenAI.
+
+5. Close the loop
+Show the saved case and Export CSV option. Model results shows the six
+offline benchmarks. Random Forest flagged 26.79% of normal test records,
+which is why a human checks the evidence. That rate is not a measurement
+of the live rules.
+
+Scope
+Skynet is a single-analyst pilot. A company can connect an existing
+Suricata EVE file to see new alerts from its network sensor. The local
+Wi-Fi sensor only covers traffic visible to this adapter. No automatic blocking.
