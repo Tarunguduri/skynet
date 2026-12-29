@@ -13,7 +13,7 @@ if __name__ == "__main__":
     with zipfile.ZipFile(root/"Skynet-Demo.zip","w",zipfile.ZIP_DEFLATED,compresslevel=3) as out:
         for item in [
             "app.py","cases.py","monitor.py","scoring.py","config.py","data_prep.py",
-            "genai_analysis.py","explain.py","templates/index.html","static/ui.js","static/style.css",
+            "genai_analysis.py","explain.py","templates/index.html","static/ui.js","static/style.css","static/skynet-flow.svg",
             "requirements-live.txt","Start Skynet.cmd","Setup Skynet.cmd","README.md","OPERATIONS.md","DEMO.txt",
             "results/model_comparison.png","results/feature_importance.png",
             "models/Random_Forest.joblib","models/preprocessor.joblib","data/sample.csv",

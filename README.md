@@ -1,10 +1,25 @@
+<a id="top"></a>
+
+![Skynet. Suricata sends signature alerts and six model scores to an analyst for case review.](static/skynet-flow.svg)
+
+<p align="center">
+  <a href="#run-locally"><img alt="Run locally" src="https://img.shields.io/badge/Run_locally-08796D?style=for-the-badge" /></a>
+  <a href="#demonstrate-the-system"><img alt="Demo steps" src="https://img.shields.io/badge/Demo_steps-2563A4?style=for-the-badge" /></a>
+  <a href="#how-it-works"><img alt="Architecture" src="https://img.shields.io/badge/Architecture-4C4399?style=for-the-badge" /></a>
+  <a href="#results-and-tradeoffs"><img alt="Results" src="https://img.shields.io/badge/Results-A44715?style=for-the-badge" /></a>
+  <a href="OPERATIONS.md"><img alt="Sensor setup" src="https://img.shields.io/badge/Sensor_setup-14384C?style=for-the-badge" /></a>
+</p>
+
 # Skynet
 
 **Cyber Attack Prediction and Intelligent Threat Analysis using Traditional Machine Learning, Deep Learning and Generative AI**
 
 Skynet is a Windows research prototype for reviewing network activity. It brings Suricata signature alerts, six model scores, possible attack families and local AI review suggestions into one case history. It runs on one analyst's workstation.
 
-[Demo walkthrough](DEMO.txt) · [Presentation script](PRESENTATION.txt) · [Operations guide](OPERATIONS.md) · [Benchmark data](results/live_metrics.json)
+[Demo walkthrough](DEMO.txt) · [Presentation script](PRESENTATION.txt) · [Glossary](#technologies-and-terminology) · [Data handling](#scope-and-data-handling)
+
+> [!IMPORTANT]
+> A high score means a record deserves review. Skynet leaves traffic running and keeps signature matches visible even when model scores are low.
 
 ## Why we built it
 
@@ -13,6 +28,11 @@ A college lab administrator may need to answer three questions quickly. Which wo
 We built Skynet to study how four traditional classifiers and two neural networks handle network records, then extended the experiment to real traffic. A signature match, a model score and a language model suggestion have different meanings. The case panel keeps the original observations visible so an analyst can check each claim. Skynet classifies observed activity and leaves response decisions to a person.
 
 ## How it works
+
+Suricata sends signature alerts directly to the case history. Skynet scores flow records separately. CSV analysis uses a different set of features from the live monitor.
+
+<details open>
+<summary><strong>View the architecture diagram</strong></summary>
 
 ```mermaid
 flowchart TD
@@ -33,12 +53,21 @@ flowchart TD
     M --> N[Review history and CSV export]
 ```
 
+</details>
+
+<details>
+<summary><strong>Explore the six implementation steps</strong></summary>
+
 1. **Prepare the data.** We used the two [UNSW-NB15 partitions](https://doi.org/10.26190/5d7ac5b1e8485), with 175,341 training records and 82,332 test records. The loader accounts for reversed filenames in the project copy. We removed the identifier and target columns, encoded categories and fitted scaling on the training partition.
 2. **Compare six classifiers.** We trained Logistic Regression, Decision Tree, Random Forest, a calibrated linear Support Vector Machine, a multilayer perceptron and a one-dimensional convolutional neural network. The CSV console uses the original Random Forest and shows its top five SHAP contributions.
 3. **Adapt to live traffic.** Suricata supplies different measurements from the original dataset. We trained a second version of each algorithm on duration, packet and byte counts in both directions, two mean packet sizes and three protocol indicators. Socket data from Windows is displayed separately. A flow can arrive after a connection closes or times out. A signature alert can provide an earlier snapshot.
 4. **Rank possible families.** Separate Random Forest classifiers trained on attack records rank Analysis, Backdoor, DoS, Exploits, Fuzzers, Generic, Reconnaissance, Shellcode and Worms. A family score is conditional on the record being an attack. Ordinary flows below the threshold are marked unflagged.
 5. **Explain and review.** The live panel shows six scores and the largest Random Forest tree-path contributions. Skynet writes the factual summary from stored evidence. Qwen3 generates a suggested verification step on demand. Analysts can save a status, notes and a case export.
 6. **Associate devices.** An optional [inventory CSV](inventory-template.csv) maps alert IPs to device names and rooms. Check the device assignment at the event time. A source IP alone cannot establish responsibility.
+
+</details>
+
+[Back to top ↑](#top)
 
 ## Results and tradeoffs
 
@@ -54,6 +83,8 @@ The second row covers TCP, UDP and ICMP records only. The threshold was chosen d
 Family classification on known attack records gave macro F1 of 0.498 for flow features and 0.479 for CSV features. Rare categories can be difficult to distinguish. The complete flow pipeline including the normal class scored 0.248 macro F1 on the eligible subset. Use family rankings as investigation leads.
 
 See the [six original results](results/model_comparison.csv) and [per-family and pipeline metrics](results/live_metrics.json).
+
+[Back to top ↑](#top)
 
 ## Run locally
 
@@ -100,6 +131,22 @@ The first command produces the full-feature models and fitted preprocessor. The 
 | 6 | **Cases → Save review** | Reopen the case to show the saved status, notes and history. |
 | 7 | **Network → Lab example** | Optional simulated device investigation. Use the Sensor data tab for actual sensor events. |
 
+<details>
+<summary><strong>Why did Suricata raise an alert when the models gave a low score?</strong></summary>
+
+The live check sends a harmless marker that matches a specific rule. The six models only see flow measurements. Skynet records the marker as a resolved sensor check and excludes it from incident decisions.
+
+</details>
+
+<details>
+<summary><strong>What can I show if the sensor is unavailable?</strong></summary>
+
+Open **Cases**, filter by **Resolved** and choose a saved **Sensor check** if one exists. Identify it as a previous check. In **CSV analysis**, choose **Analyze sample** to demonstrate the trained classifier and its explanation.
+
+</details>
+
+[Back to top ↑](#top)
+
 ## Technologies and terminology
 
 | Term or tool | Role in this project |
@@ -122,3 +169,5 @@ The first command produces the full-feature models and fitted preprocessor. The 
 Skynet is a single-analyst pilot bound to IPv4 loopback. It does not block traffic. Live coverage depends on sensor placement. The Windows neighbor cache provides partial visibility only. The console has no multi-user authentication. Use a trusted computer and authorized traffic. IP masking is for display only. Case exports contain unmasked evidence and notes.
 
 The [operations guide](OPERATIONS.md) covers retention, sensor setup, external feeds and model files. Run `python test_demo.py` after preparing the models and sample. The checks use a temporary case database. A live marker confirms the integration works on the selected adapter, but cannot establish detection accuracy.
+
+[Back to top ↑](#top)
